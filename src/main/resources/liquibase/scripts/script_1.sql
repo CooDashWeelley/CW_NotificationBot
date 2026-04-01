@@ -1,0 +1,12 @@
+-- liquibase formatted sql
+
+--changeset ivan:1
+create table notification_task (
+    id_notification serial primary key,
+    date date not null,
+    time time not null,
+    description text,
+    chat_id text not  null
+    );
+--changeset  ivan:2
+alter table notification_task add execution boolean default false;
