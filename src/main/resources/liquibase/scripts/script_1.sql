@@ -10,3 +10,5 @@ create table notification_task (
     );
 --changeset  ivan:2
 alter table notification_task add execution boolean default false;
+--changeset ivan:3
+alter table notification_task alter column id_notification type bigint

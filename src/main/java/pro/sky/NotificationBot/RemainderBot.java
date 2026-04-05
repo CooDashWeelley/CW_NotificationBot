@@ -1,5 +1,7 @@
 package pro.sky.NotificationBot;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
@@ -7,15 +9,24 @@ import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.objects.Message;
 import org.telegram.telegrambots.meta.api.objects.Update;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
+import pro.sky.NotificationBot.model.ValidateMessage;
 
 @Component
 public class RemainderBot extends TelegramLongPollingBot {
+
+    private final Logger log = LoggerFactory.getLogger(RemainderBot.class);
 
     @Value("${telegramBot.token}")
     private String botToken;
 
     @Value("${telegramBot.username}")
     private String botUsername;
+
+    private final ValidateMessage validateMessage;
+
+    public  RemainderBot(ValidateMessage validateMessage )  {
+        this.validateMessage = validateMessage;
+    }
 
     @Override
     public String getBotUsername() {
@@ -29,35 +40,66 @@ public class RemainderBot extends TelegramLongPollingBot {
 
     @Override
     public void onUpdateReceived(Update update) {
+//        if (update.hasMessage())  {
+//            Message message = update.getMessage();
+//            String text = message.getText();
+//            Long chatID = message.getChatId();
+//            String userName = message.getFrom().getUserName();
+//
+//            if (message.isCommand()) {
+//                switch  (text){
+//                    case "/start" :
+//
+//                }
+//            }
+//        }
         if (update.hasMessage()) {
             Message message = update.getMessage();
             String text = message.getText();
             Long chatID = message.getChatId();
             String userName = message.getFrom().getUserName();
 
-            System.out.println(userName + " send " + text);
+            log.info("{} send {}", userName, text);
 
             SendMessage response = new SendMessage();
             response.setChatId(chatID.toString());
-            response.setText(buildResponse(text, userName));
+            response.setText(buildResponse(message));
 
             try {
                 execute(response);
-                System.out.println("send response to " + userName);
+                log.info("send {} to {}", response.getText(), userName);
             } catch (TelegramApiException e) {
                 throw new RuntimeException(e);
             }
         }
-
     }
 
-    public String buildResponse(String userText, String userName) {
+    public String buildResponse(Message  message) {
         String response;
+        String userText  =  message.getText();
+        String userName =  message.getFrom().getUserName();
+        validateMessage.getValidate(userText);
         if (userText.equals("/start")) {
-            response = "Greeting " + userName;
+            response = "Greeting " + userName
+                    + "\n send remainder in format \"day.month.year hour(.or:)minute description";
+        } else if (validateMessage.isValidate()){
+            response = "remainder is created\n";
         } else {
-            response = "you write " + userText;
+            response = "incorrect format for  remainder ";
         }
         return response;
     }
+
+    public void sendMessage (Long chatId, String text) {
+        SendMessage message = new SendMessage();
+        message.setChatId(String.valueOf(chatId));
+        message.setText(text);
+        try {
+            execute(message);
+        } catch (TelegramApiException e) {
+            log.error("error to sendMessage");
+        }
+    }
+
+
 }
