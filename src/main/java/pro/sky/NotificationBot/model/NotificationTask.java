@@ -1,15 +1,15 @@
 package pro.sky.NotificationBot.model;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 import org.telegram.telegrambots.meta.api.objects.Message;
 import org.telegram.telegrambots.meta.api.objects.Update;
+import pro.sky.NotificationBot.repository.NotificationTaskRepository;
 
 @Entity
 public class NotificationTask {
     @Id
-    @GeneratedValue
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_notification")
     private Long id_notification;
 
     private final String date;
@@ -19,8 +19,7 @@ public class NotificationTask {
     private final String username;
     private boolean execution;
 
-    public NotificationTask(Update update) {
-        Message message = update.getMessage();
+    public NotificationTask(Message message) {
         String[] arrayOfData = message.getText().split(" ", 3);
         this.date = arrayOfData[0];
         this.time = arrayOfData[1];
@@ -29,4 +28,13 @@ public class NotificationTask {
         this.description = arrayOfData[2];
         this.execution = false;
     }
+
+//    public NotificationTask (String date,  String time, String  description) {
+//        this.date = arrayOfData[0];
+//        this.time = arrayOfData[1];
+//        this.chat_id = message.getChatId().toString();
+//        this.username = message.getChat().getUserName();
+//        this.description = arrayOfData[2];
+//        this.execution = false;
+//    }
 }

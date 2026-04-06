@@ -12,3 +12,9 @@ create table notification_task (
 alter table notification_task add execution boolean default false;
 --changeset ivan:3
 alter table notification_task alter column id_notification type bigint
+--changeset ivan:4
+alter table notification_task alter column date type text;
+alter table notification_task alter column time type text;
+--changeset ivan:5
+alter table notification_task add  username  text
+

@@ -9,7 +9,9 @@ import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.objects.Message;
 import org.telegram.telegrambots.meta.api.objects.Update;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
+import pro.sky.NotificationBot.model.NotificationTask;
 import pro.sky.NotificationBot.model.ValidateMessage;
+import pro.sky.NotificationBot.repository.NotificationTaskRepository;
 
 @Component
 public class RemainderBot extends TelegramLongPollingBot {
@@ -23,9 +25,14 @@ public class RemainderBot extends TelegramLongPollingBot {
     private String botUsername;
 
     private final ValidateMessage validateMessage;
+    private final NotificationTaskRepository  notificationTaskRepository;
 
-    public  RemainderBot(ValidateMessage validateMessage )  {
+    public  RemainderBot(
+            ValidateMessage validateMessage,
+            NotificationTaskRepository notificationTaskRepository
+    )  {
         this.validateMessage = validateMessage;
+        this.notificationTaskRepository =  notificationTaskRepository;
     }
 
     @Override
@@ -83,6 +90,7 @@ public class RemainderBot extends TelegramLongPollingBot {
             response = "Greeting " + userName
                     + "\n send remainder in format \"day.month.year hour(.or:)minute description";
         } else if (validateMessage.isValidate()){
+            notificationTaskRepository.save(new NotificationTask(message));
             response = "remainder is created\n";
         } else {
             response = "incorrect format for  remainder ";
