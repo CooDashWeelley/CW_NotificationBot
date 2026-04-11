@@ -17,4 +17,5 @@ alter table notification_task alter column date type text;
 alter table notification_task alter column time type text;
 --changeset ivan:5
 alter table notification_task add  username  text
-
+--changeset ivan:6
+alter table notification_task add date_time timestamp notnull

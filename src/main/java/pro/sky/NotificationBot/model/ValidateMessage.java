@@ -7,14 +7,14 @@ import java.util.regex.Pattern;
 
 @Component
 public class ValidateMessage {
-    private final String regex = "^((0[1-9]|[12][0-9]|3[01])\\.(0[1-9]|1[0-2])\\.(\\d{4}))\\s(([01][0-9]|2[0-3])([:.])([0-5][0-9]))\\s(.*)$";
-//    private final String regexDate = "^(0[1-9]|[12][0-9]|3[01])\\.(0[1-9]|1[0-2])\\.(\\d{4})\\b";
+    //    private final String regexDate = "^(0[1-9]|[12][0-9]|3[01])\\.(0[1-9]|1[0-2])\\.(\\d{4})\\b";
 //    private final String regexTime = "\\b([01][0-9]|2[0-3])(:|\\.)([0-5][0-9])\\b";
     private final Pattern pattern;
     private Matcher matcher;
 
 
     public ValidateMessage() {
+        String regex = "^(((0[1-9]|[12][0-9]|3[01])\\.(0[1-9]|1[0-2])\\.(\\d{4}))\\s(([01][0-9]|2[0-3])([:.])([0-5][0-9])))\\s(.*)$";
         this.pattern = Pattern.compile(regex);
     }
 
@@ -23,10 +23,10 @@ public class ValidateMessage {
     }
 
     public void getValidate(String text) {
-            this.matcher = pattern.matcher(text);
+        this.matcher = pattern.matcher(text);
     }
 
-    public String getDate() {
+    public String getDateTime() {
         if (matcher.matches()) {
             return matcher.group(1);
         } else {
@@ -34,9 +34,17 @@ public class ValidateMessage {
         }
     }
 
+    public String getDate() {
+        if (matcher.matches()) {
+            return matcher.group(2);
+        } else {
+            return null;
+        }
+    }
+
     public String getTime() {
         if (matcher.matches()) {
-            return matcher.group(5);
+            return matcher.group(6);
         } else {
             return null;
         }
@@ -44,7 +52,7 @@ public class ValidateMessage {
 
     public String getDescription() {
         if (matcher.matches()) {
-            return matcher.group(9);
+            return matcher.group(10);
         } else {
             return null;
         }

@@ -88,7 +88,7 @@ public class RemainderBot extends TelegramLongPollingBot {
         validateMessage.getValidate(userText);
         if (userText.equals("/start")) {
             response = "Greeting " + userName
-                    + "\n send remainder in format \"day.month.year hour(.or:)minute description";
+                    + "\n send remainder in format \"day.month.year hour(.or:)minute description\"";
         } else if (validateMessage.isValidate()){
             notificationTaskRepository.save(new NotificationTask(message));
             response = "remainder is created\n";
