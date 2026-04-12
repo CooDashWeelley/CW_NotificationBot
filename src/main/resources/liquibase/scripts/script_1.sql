@@ -18,4 +18,9 @@ alter table notification_task alter column time type text;
 --changeset ivan:5
 alter table notification_task add  username  text
 --changeset ivan:6
-alter table notification_task add date_time timestamp notnull
+alter table notification_task add date_time timestamp not null;
+alter table notification_task alter column chat_id type bigint using (chat_id::bigint);
+--changeset ivan:7
+alter table notification_task drop chat_id;
+alter table notification_task add chat_id bigint;
+
